@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ہلال تقویم — ایڈمن صفحہ</title>
+<style>
+  :root{--green:#0b6e4f;--green2:#095c42;--bg:#f4f7f5;--card:#fff;--ink:#1c2b25;--muted:#5c6f66;--line:#d9e4dd;--red:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Alvi Nastaleeq","Jameel Noori Nastaleeq","Noto Nastaliq Urdu","Noto Naskh Arabic",serif;
+    line-height:2.1;font-size:18px}
+  header{background:var(--green);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{margin:0;font-size:26px;line-height:1.9}
+  main{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+  h2{margin:0 0 8px;font-size:22px;line-height:1.9}
+  label{display:block;margin-top:12px;font-weight:bold}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    font:inherit;line-height:1.9;background:#fff;color:var(--ink)}
+  textarea{min-height:74px;resize:vertical}
+  .arabic{font-family:"Noto Naskh Arabic",serif;font-size:22px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  button{background:var(--green);color:#fff;border:0;border-radius:12px;padding:10px 26px;
+    font:inherit;line-height:1.9;cursor:pointer}
+  button:hover{background:var(--green2)}
+  button.ghost{background:transparent;color:#fff;border:1px solid #ffffff88;padding:4px 16px}
+  button.small{padding:2px 16px;font-size:16px}
+  button.danger{background:var(--red)}
+  .muted{color:var(--muted);font-size:16px}
+  .msg{padding:8px 14px;border-radius:10px;margin-top:12px;display:none}
+  .msg.ok{display:block;background:#e2f2e9;color:#0b5138}
+  .msg.err{display:block;background:#fbe7e5;color:var(--red)}
+  .entry{border-top:1px solid var(--line);padding:12px 0}
+  .entry:first-of-type{border-top:0}
+  .entry .meta{color:var(--muted);font-size:16px}
+  .entry .actions{display:flex;gap:10px;margin-top:6px}
+  a{color:var(--green)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌙 ہلال تقویم — ایڈمن صفحہ</h1>
+  <div>
+    <span id="who" class="hidden"></span>
+    <button id="logoutBtn" class="ghost hidden">باہر نکلیں</button>
+  </div>
+</header>
+<main>
+
+  <!-- لاگ اِن -->
+  <section id="loginCard" class="card">
+    <h2>داخل ہوں</h2>
+    <p class="muted">یہ صفحہ صرف فیروز کے لیے ہے۔ اپنا ای میل اور پاس ورڈ لکھیں۔</p>
+    <label for="email">ای میل</label>
+    <input id="email" type="email" dir="ltr" autocomplete="username">
+    <label for="password">پاس ورڈ</label>
+    <input id="password" type="password" dir="ltr" autocomplete="current-password">
+    <div style="margin-top:16px"><button id="loginBtn">داخل ہوں</button></div>
+    <div id="loginMsg" class="msg"></div>
+  </section>
+
+  <div id="panel" class="hidden">
+    <!-- اطلاع کی یاددہانی -->
+    <section class="card">
+      <h2>اطلاع بھیجنا</h2>
+      <p>آیت/حدیث یہاں شائع کرنے سے ایپ میں خود آ جائے گی۔ مگر <b>اطلاع (نوٹیفکیشن) ابھی یہاں سے نہیں جاتی</b> —
+      اطلاع بھیجنے کے لیے Firebase کنسول کھولیں:
+      <a href="https://console.firebase.google.com/project/hilal-calendar/messaging" target="_blank" rel="noopener">اطلاع بھیجنے کا صفحہ</a>
+      (وہی طریقہ جو آپ نے آزمایا تھا: Messaging ← Create ← Topic: <span dir="ltr">announcements</span>)</p>
+    </section>
+
+    <!-- شائع کرنے کا فارم -->
+    <section class="card">
+      <h2 id="formTitle">روزانہ آیت / حدیث شائع کریں</h2>
+      <div class="row">
+        <div>
+          <label for="fDate">کس تاریخ کو دکھے؟</label>
+          <input id="fDate" type="date" dir="ltr">
+        </div>
+        <div>
+          <label for="fType">قسم</label>
+          <select id="fType">
+            <option value="ayah">آیت</option>
+            <option value="hadith">حدیث</option>
+          </select>
+        </div>
+      </div>
+      <label for="fArabic">عربی متن</label>
+      <textarea id="fArabic" class="arabic" dir="rtl"></textarea>
+      <label for="fUr">اردو ترجمہ</label>
+      <textarea id="fUr"></textarea>
+      <label for="fEn">انگریزی ترجمہ (English)</label>
+      <textarea id="fEn" dir="ltr" style="font-family:sans-serif"></textarea>
+      <label for="fHi">ہندی ترجمہ (हिन्दी)</label>
+      <textarea id="fHi"></textarea>
+      <p class="muted">نیپالی ترجمہ بعد میں شامل ہوگا، ابھی خالی رہے گا۔</p>
+      <div class="row">
+        <div>
+          <label for="fRefLabel" id="refLabelName">سورت کا نام</label>
+          <input id="fRefLabel" placeholder="مثلاً Al-Baqarah (2)">
+        </div>
+        <div>
+          <label for="fRefNumber">حوالہ نمبر</label>
+          <input id="fRefNumber" placeholder="مثلاً 2:153">
+        </div>
+      </div>
+      <div id="narratorRow" class="hidden">
+        <label for="fNarrator">راوی</label>
+        <input id="fNarrator" placeholder="مثلاً Abu Hurairah (رضی اللہ عنہ)">
+      </div>
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+        <button id="publishBtn">شائع کریں</button>
+        <button id="clearBtn" class="small" style="background:#e8efeb;color:var(--ink)">فارم صاف کریں</button>
+      </div>
+      <div id="formMsg" class="msg"></div>
+    </section>
+
+    <!-- شائع شدہ فہرست -->
+    <section class="card">
+      <h2>شائع شدہ آیات و احادیث</h2>
+      <div id="list"><p class="muted">لوڈ ہو رہا ہے…</p></div>
+    </section>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+  // Firebase client config (same project as the app; this identifies the
+  // project, it is not a secret — writes are protected by login + rules).
+  var firebaseConfig = {
+    apiKey: "AIzaSyA-SmrMnTT-fEOi6HBtUnDgUmMOezt-Xog",
+    authDomain: "hilal-calendar.firebaseapp.com",
+    projectId: "hilal-calendar",
+    storageBucket: "hilal-calendar.firebasestorage.app",
+    messagingSenderId: "137224392131",
+    appId: "1:137224392131:android:34832abca34cb473650176"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+  var COLLECTION = "daily_content";
+
+  function $(id){ return document.getElementById(id); }
+  function showMsg(id, text, ok){
+    var el = $(id); el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+  }
+  function todayKey(){
+    var d = new Date();
+    function p(n){ return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  auth.onAuthStateChanged(function(user){
+    var loggedIn = !!user;
+    $("loginCard").classList.toggle("hidden", loggedIn);
+    $("panel").classList.toggle("hidden", !loggedIn);
+    $("logoutBtn").classList.toggle("hidden", !loggedIn);
+    $("who").classList.toggle("hidden", !loggedIn);
+    if (loggedIn){
+      $("who").textContent = user.email;
+      if (!$("fDate").value) $("fDate").value = todayKey();
+      loadList();
+    }
+  });
+
+  $("loginBtn").onclick = function(){
+    auth.signInWithEmailAndPassword($("email").value.trim(), $("password").value)
+      .then(function(){ showMsg("loginMsg", "خوش آمدید فیروز!", true); })
+      .catch(function(e){ showMsg("loginMsg", "داخل نہ ہو سکے: ای میل یا پاس ورڈ درست نہیں۔ (" + e.code + ")", false); });
+  };
+  $("logoutBtn").onclick = function(){ auth.signOut(); };
+
+  $("fType").onchange = function(){
+    var hadith = $("fType").value === "hadith";
+    $("refLabelName").textContent = hadith ? "کتاب کا نام" : "سورت کا نام";
+    $("fRefLabel").placeholder = hadith ? "مثلاً Sahih al-Bukhari" : "مثلاً Al-Baqarah (2)";
+    $("fRefNumber").placeholder = hadith ? "مثلاً 6490" : "مثلاً 2:153";
+    $("narratorRow").classList.toggle("hidden", !hadith);
+  };
+
+  function clearForm(){
+    ["fArabic","fUr","fEn","fHi","fRefLabel","fRefNumber","fNarrator"]
+      .forEach(function(id){ $(id).value = ""; });
+    $("fDate").value = todayKey();
+    $("fType").value = "ayah"; $("fType").onchange();
+    $("formTitle").textContent = "روزانہ آیت / حدیث شائع کریں";
+  }
+  $("clearBtn").onclick = clearForm;
+
+  $("publishBtn").onclick = function(){
+    var date = $("fDate").value;
+    var arabic = $("fArabic").value.trim();
+    if (!date){ showMsg("formMsg", "تاریخ چنیں۔", false); return; }
+    if (!arabic){ showMsg("formMsg", "عربی متن لکھیں۔", false); return; }
+    var type = $("fType").value;
+    var reference = { number: $("fRefNumber").value.trim() };
+    if (type === "ayah"){
+      reference.surah = $("fRefLabel").value.trim();
+    } else {
+      reference.collection = $("fRefLabel").value.trim();
+      var narrator = $("fNarrator").value.trim();
+      if (narrator) reference.narrator = narrator;
+    }
+    var doc = {
+      date: date,
+      type: type,
+      arabic: arabic,
+      ur: $("fUr").value.trim(),
+      en: $("fEn").value.trim(),
+      hi: $("fHi").value.trim(),
+      reference: reference,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    $("publishBtn").disabled = true;
+    db.collection(COLLECTION).doc(date).set(doc)
+      .then(function(){
+        showMsg("formMsg", "شائع ہو گیا! " + date + " کو ایپ میں یہی دکھے گا، ان شاء اللہ۔", true);
+        loadList();
+      })
+      .catch(function(e){
+        showMsg("formMsg", "شائع نہ ہو سکا: " + e.code + " — اگر permission-denied ہے تو Firestore رولز میں آپ کی UID درج نہیں ہوئی۔", false);
+      })
+      .finally(function(){ $("publishBtn").disabled = false; });
+  };
+
+  function loadList(){
+    db.collection(COLLECTION).orderBy("date", "desc").limit(60).get()
+      .then(function(snap){
+        var list = $("list");
+        list.innerHTML = "";
+        if (snap.empty){
+          list.innerHTML = '<p class="muted">ابھی کچھ شائع نہیں ہوا۔ اوپر سے پہلی آیت/حدیث شائع کریں۔</p>';
+          return;
+        }
+        snap.forEach(function(docSnap){
+          var d = docSnap.data();
+          var ref = d.reference || {};
+          var refText = (ref.surah || ref.collection || "") + " " + (ref.number || "");
+          var div = document.createElement("div");
+          div.className = "entry";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = docSnap.id + " — " + (d.type === "hadith" ? "حدیث" : "آیت") + " — " + refText;
+          var ar = document.createElement("div");
+          ar.className = "arabic"; ar.textContent = d.arabic || "";
+          var ur = document.createElement("div");
+          ur.textContent = d.ur || "";
+          var actions = document.createElement("div");
+          actions.className = "actions";
+          var editBtn = document.createElement("button");
+          editBtn.className = "small"; editBtn.textContent = "درست کریں";
+          editBtn.onclick = function(){ fillForm(docSnap.id, d); window.scrollTo(0, 0); };
+          var delBtn = document.createElement("button");
+          delBtn.className = "small danger"; delBtn.textContent = "حذف کریں";
+          delBtn.onclick = function(){
+            if (!confirm(docSnap.id + " والی آیت/حدیث حذف کر دیں؟")) return;
+            db.collection(COLLECTION).doc(docSnap.id).delete()
+              .then(loadList)
+              .catch(function(e){ alert("حذف نہ ہو سکا: " + e.code); });
+          };
+          actions.appendChild(editBtn); actions.appendChild(delBtn);
+          div.appendChild(meta); div.appendChild(ar); div.appendChild(ur); div.appendChild(actions);
+          list.appendChild(div);
+        });
+      })
+      .catch(function(e){
+        $("list").innerHTML = '<p class="muted">فہرست نہ آ سکی: ' + e.code + '</p>';
+      });
+  }
+
+  function fillForm(id, d){
+    $("fDate").value = id;
+    $("fType").value = d.type || "ayah"; $("fType").onchange();
+    $("fArabic").value = d.arabic || "";
+    $("fUr").value = d.ur || "";
+    $("fEn").value = d.en || "";
+    $("fHi").value = d.hi || "";
+    var ref = d.reference || {};
+    $("fRefLabel").value = ref.surah || ref.collection || "";
+    $("fRefNumber").value = ref.number || "";
+    $("fNarrator").value = ref.narrator || "";
+    $("formTitle").textContent = "درست کریں — " + id;
+  }
+</script>
+</body>
+</html>
