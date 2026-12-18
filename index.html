@@ -90,13 +90,15 @@
       </div>
       <label for="fArabic">عربی متن</label>
       <textarea id="fArabic" class="arabic" dir="rtl"></textarea>
-      <label for="fUr">اردو ترجمہ</label>
+      <label for="fUr">اردو ترجمہ — اختیاری</label>
       <textarea id="fUr"></textarea>
-      <label for="fEn">انگریزی ترجمہ (English)</label>
+      <label for="fEn">انگریزی ترجمہ (English) — اختیاری</label>
       <textarea id="fEn" dir="ltr" style="font-family:sans-serif"></textarea>
-      <label for="fHi">ہندی ترجمہ (हिन्दी)</label>
+      <label for="fHi">ہندی ترجمہ (हिन्दी) — اختیاری</label>
       <textarea id="fHi"></textarea>
-      <p class="muted">نیپالی ترجمہ بعد میں شامل ہوگا، ابھی خالی رہے گا۔</p>
+      <label for="fNe">نیپالی ترجمہ (नेपाली) — اختیاری</label>
+      <textarea id="fNe"></textarea>
+      <p class="muted">ترجمے اختیاری ہیں — جو زبان خالی چھوڑیں گے، اس زبان میں اردو ترجمہ دکھے گا۔</p>
       <div class="row">
         <div>
           <label for="fRefLabel" id="refLabelName">سورت کا نام</label>
@@ -185,7 +187,7 @@
   };
 
   function clearForm(){
-    ["fArabic","fUr","fEn","fHi","fRefLabel","fRefNumber","fNarrator"]
+    ["fArabic","fUr","fEn","fHi","fNe","fRefLabel","fRefNumber","fNarrator"]
       .forEach(function(id){ $(id).value = ""; });
     $("fDate").value = todayKey();
     $("fType").value = "ayah"; $("fType").onchange();
@@ -214,6 +216,7 @@
       ur: $("fUr").value.trim(),
       en: $("fEn").value.trim(),
       hi: $("fHi").value.trim(),
+      ne: $("fNe").value.trim(),
       reference: reference,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
@@ -281,6 +284,7 @@
     $("fUr").value = d.ur || "";
     $("fEn").value = d.en || "";
     $("fHi").value = d.hi || "";
+    $("fNe").value = d.ne || "";
     var ref = d.reference || {};
     $("fRefLabel").value = ref.surah || ref.collection || "";
     $("fRefNumber").value = ref.number || "";
